@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portfolio video</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #191919; }
+  video { width: 100vw; height: 100vh; object-fit: contain; display: block; background: #191919; }
+</style>
+</head>
+<body>
+<video id="v" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback preload="auto"></video>
+<script>
+  // Usage: ?v=rosatom-process   (".mp4" on the end is optional)
+  // Only plain file names are allowed, so no external URLs or "../" paths can be loaded.
+  (function () {
+    var name = new URLSearchParams(location.search).get('v') || '';
+    var slug = name.replace(/\.mp4$/i, '');
+    if (!/^[A-Za-z0-9_-]+$/.test(slug)) return;
+
+    var v = document.getElementById('v');
+    v.muted = true; // must be set as a property too for some browsers to allow autoplay
+    v.poster = 'posters/' + slug + '.jpg';
+    v.src = 'videos/' + slug + '.mp4';
+
+    function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    v.addEventListener('canplay', play, { once: true });
+    play();
+    // Some browsers block autoplay until the page is interacted with.
+    document.addEventListener('click', play, { once: true });
+  })();
+</script>
+</body>
+</html>

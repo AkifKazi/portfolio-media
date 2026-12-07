@@ -1,0 +1,6 @@
+.DS_Store
+# Raw / working videos dropped in the root are never uploaded.
+# Only files under videos/ and posters/ are published.
+/*.mp4
+/*.mov
+/source/
