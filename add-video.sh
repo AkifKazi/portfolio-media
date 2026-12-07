@@ -41,6 +41,14 @@ fi
 mkdir -p videos posters
 
 # ---- compress (retry with higher CRF until under MAX_MB) ---------------------
+# Fit the longest side within MAX_SIDE (no upscaling), cap fps at MAX_FPS.
+SCALE="scale='if(gte(iw,ih),min(${MAX_SIDE},iw),-2)':'if(gte(iw,ih),-2,min(${MAX_SIDE},ih))'"
+SRC_FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate -of csv=p=0 "$INPUT")
+FPS_FILTER=""
+if awk "BEGIN{split(\"$SRC_FPS\",f,\"/\"); r=(f[2]>0)?f[1]/f[2]:f[1]; exit !(r > $MAX_FPS + 0.5)}"; then
+  FPS_FILTER="fps=${MAX_FPS},"
+fi
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 TMP="$WORK/out.mp4"
@@ -49,7 +57,7 @@ while :; do
   echo "Compressing at CRF $crf ..."
   ffmpeg -hide_banner -loglevel error -y -i "$INPUT" \
     -an -c:v libx264 -crf "$crf" -preset "$PRESET" -pix_fmt yuv420p -color_range tv \
-    -vf "scale=${WIDTH}:-2:out_range=tv,format=yuv420p" -movflags +faststart "$TMP"
+    -vf "${FPS_FILTER}${SCALE}:out_range=tv,format=yuv420p" -movflags +faststart "$TMP"
   bytes=$(stat -f%z "$TMP" 2>/dev/null || stat -c%s "$TMP")
   mb=$(awk "BEGIN{printf \"%.2f\", $bytes/1048576}")
   if awk "BEGIN{exit !($bytes <= $MAX_MB*1048576)}"; then
@@ -57,7 +65,7 @@ while :; do
   fi
   echo "  -> ${mb} MB, over ${MAX_MB} MB"
   crf=$((crf + 2))
-  [ $crf -le "$MAX_CRF" ] || die "still over ${MAX_MB} MB at CRF $MAX_CRF. Trim the clip or lower WIDTH in config.sh."
+  [ $crf -le "$MAX_CRF" ] || die "still over ${MAX_MB} MB at CRF $MAX_CRF. Trim the clip or lower MAX_SIDE in config.sh."
 done
 mv "$TMP" "$OUT"
 

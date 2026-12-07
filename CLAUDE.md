@@ -19,7 +19,7 @@ config.sh         compression settings and an optional custom site URL
 - Embed URL format: `https://<owner>.github.io/<repo>/?v=<slug>`. Lowercase the owner. The `.mp4` is optional.
 - `index.html` accepts only `[A-Za-z0-9_-]` slugs, so external URLs and `../` paths are blocked.
 - Background is `#191919`, which matches Notion's dark mode. The owner's Notion always loads in dark mode.
-- Compression: H.264, no audio, `yuv420p`, TV colour range, `+faststart`, width from `config.sh` (1280). It starts at CRF 24 and raises it by 2 until the file is under `MAX_MB` (5).
+- Compression: H.264, no audio, `yuv420p`, TV colour range, `+faststart`, longest side capped at `MAX_SIDE` (1280, never upscaled, so portrait clips work), fps capped at `MAX_FPS` (30). It starts at CRF 24 and raises it by 2 until the file is under `MAX_MB` (5).
 
 ## Adding a video
 
@@ -74,5 +74,7 @@ curl -sI "<site>/videos/<slug>.mp4" | head -1  # expect HTTP/2 200
 ## Current state
 
 - Repo: `AkifKazi/portfolio-media`, Pages served from `main` at `/`.
-- Videos: `rosatom-process`. The source is `Hinoki Notebook/Rosatom portfolio/Process video/rosatom_process_sample_v1_1920x1200 copy.mp4`.
+- Videos:
+  - `rosatom-process`: 16:10 landscape. The source is `Hinoki Notebook/Rosatom portfolio/Process video/rosatom_process_sample_v1_1920x1200 copy.mp4`.
+  - `lantern-makers`: portrait phone clip. The source is `Lantern_Makers.mov` in this folder's root (git-ignored).
 - `rosatom_process_web.mp4` in the root was here before the setup. It is git-ignored and was never published.
