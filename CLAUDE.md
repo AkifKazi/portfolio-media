@@ -76,5 +76,6 @@ curl -sI "<site>/videos/<slug>.mp4" | head -1  # expect HTTP/2 200
 - Repo: `AkifKazi/portfolio-media`, Pages served from `main` at `/`.
 - Videos:
   - `rosatom-process`: 16:10 landscape. The source is `Hinoki Notebook/Rosatom portfolio/Process video/rosatom_process_sample_v1_1920x1200 copy.mp4`.
+  - `rosatom-render-pass`: 16:10 landscape, 15 s. The source is `rosatom_render_pass.mp4` in this folder's root (git-ignored).
   - `lantern-makers`: portrait phone clip. The source is `Lantern_Makers.mov` in this folder's root (git-ignored).
 - `rosatom_process_web.mp4` in the root was here before the setup. It is git-ignored and was never published.
